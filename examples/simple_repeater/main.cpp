@@ -37,10 +37,10 @@ static unsigned long userBtnDownAt = 0;
 #endif
 
 void setup() {
-#ifdef QTPY_ESP32S2_WIO
-  board.beginIndicator();
+//#ifdef QTPY_ESP32S2_WIO
+  //board.beginIndicator();
   //install_crash_gdbstub();
-#endif
+//#endif
 #ifdef QTPY_ESP32S2_UART_CLI
   Serial1.begin(115200, SERIAL_8N1, RX, TX);
   Serial1.println("QTPy debug UART ready");
@@ -89,7 +89,7 @@ void setup() {
     MESH_DEBUG_PRINTLN("Radio init failed!");
 #ifdef QTPY_ESP32S2_UART_CLI
     Serial1.println("Radio initialization failed");
-    board.setIndicatorColor(32, 0, 0);
+    //board.setIndicatorColor(32, 0, 0);
 #endif
     halt();
   }
