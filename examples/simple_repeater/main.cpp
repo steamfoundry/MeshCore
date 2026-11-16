@@ -39,13 +39,16 @@ static unsigned long userBtnDownAt = 0;
 void setup() {
 #ifdef QTPY_ESP32S2_WIO
   board.beginIndicator();
+  //install_crash_gdbstub();
+#endif
+#ifdef QTPY_ESP32S2_UART_CLI
   Serial1.begin(115200, SERIAL_8N1, RX, TX);
   Serial1.println("QTPy debug UART ready");
   for (int i = 0; i < 10; i++) {  //  Testing serial outputs to see which work.
     Serial1.println("Serial1 UART test");
     delay(100);
   }
-  //install_crash_gdbstub();
+
 #endif
 
   Serial.begin(115200);
@@ -56,7 +59,7 @@ void setup() {
   }
   board.begin();
 
-#ifdef QTPY_ESP32S2_WIO && QTPY_ESP32S2_UART_CLI
+#ifdef QTPY_ESP32S2_UART_CLI
   Serial1.println("Board initialized");
 #endif
 
@@ -79,18 +82,18 @@ void setup() {
   }
 #endif
 
-#ifdef QTPY_ESP32S2_WIO && QTPY_ESP32S2_UART_CLI
+#ifdef QTPY_ESP32S2_UART_CLI
   Serial1.println("Starting radio initialization");
 #endif
   if (!radio_init()) {
     MESH_DEBUG_PRINTLN("Radio init failed!");
-#ifdef QTPY_ESP32S2_WIO && QTPY_ESP32S2_UART_CLI
+#ifdef QTPY_ESP32S2_UART_CLI
     Serial1.println("Radio initialization failed");
     board.setIndicatorColor(32, 0, 0);
 #endif
     halt();
   }
-#ifdef QTPY_ESP32S2_WIO && QTPY_ESP32S2_UART_CLI
+#ifdef QTPY_ESP32S2_UART_CLI
   Serial1.println("Radio initialization succeeded");
 #endif
 
@@ -155,12 +158,12 @@ MESH_DEBUG_PRINTLN("Initializing LittleFS...");
   }
 
   Serial.print("Repeater ID: ");
-#ifdef QTPY_ESP32S2_WIO && QTPY_ESP32S2_UART_CLI
+#ifdef QTPY_ESP32S2_UART_CLI
   Serial1.print("Repeater ID: ");
 #endif
 
   mesh::Utils::printHex(Serial, the_mesh.self_id.pub_key, PUB_KEY_SIZE); Serial.println();
-#ifdef QTPY_ESP32S2_WIO && QTPY_ESP32S2_UART_CLI
+#ifdef QTPY_ESP32S2_UART_CLI
   mesh::Utils::printHex(Serial1, the_mesh.self_id.pub_key, PUB_KEY_SIZE); Serial1.println();
 #endif
 
@@ -200,7 +203,7 @@ void loop() {
     command[0] = 0;
     len = 0;
   }
-#ifdef QTPY_ESP32S2_WIO && QTPY_ESP32S2_UART_CLI   
+#ifdef QTPY_ESP32S2_UART_CLI   
   while (Serial1.available() && len < sizeof(command)-1) {
     char c = Serial1.read();
     if (c != '\n') {
@@ -228,7 +231,7 @@ void loop() {
   }
 
   if (len > 0 && command[len - 1] == '\r') {  // received complete line
-#ifdef QTPY_ESP32S2_WIO && QTPY_ESP32S2_UART_CLI 
+#ifdef QTPY_ESP32S2_UART_CLI 
     Serial1.print('\n');
 #else
     Serial.print('\n');
@@ -244,7 +247,7 @@ void loop() {
     the_mesh.handleCommand(0, command, reply);  // NOTE: there is no sender_timestamp via serial!
 #endif
     if (reply[0]) {
-#ifdef QTPY_ESP32S2_WIO && QTPY_ESP32S2_UART_CLI  
+#ifdef QTPY_ESP32S2_UART_CLI  
       Serial1.print("  -> "); Serial1.println(reply);
 #else
       Serial.print("  -> "); Serial.println(reply);
@@ -277,7 +280,7 @@ void loop() {
       userBtnDownAt = millis();
     } else if ((unsigned long)(millis() - userBtnDownAt) >= USER_BTN_HOLD_OFF_MILLIS) {
       Serial.println("Powering off...");
-      LittleFS.end();
+      //LittleFS.end();
       board.powerOff();  // does not return
     }
   } else {
