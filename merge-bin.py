@@ -7,7 +7,7 @@ import os
 Import("env", "projenv")
 
 board_config = env.BoardConfig()
-firmware_bin = "${BUILD_DIR}/${PROGNAME}.bin"
+firmware_bin = "${BUILD_DIR}/${PROGNAME}.bin" 
 merged_bin = os.environ.get("MERGED_BIN_PATH", "${BUILD_DIR}/${PROGNAME}-merged.bin")
 
 

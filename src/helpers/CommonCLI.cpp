@@ -34,19 +34,27 @@ void CommonCLI::loadPrefs(FILESYSTEM* fs) {
 #else
     File file = fs->open("/prefs.json");
 #endif
+    MESH_DEBUG_PRINTLN("Preferences file: exists=1 size=%lu",
+                       file ? (unsigned long)file.size() : 0UL);
+    bool success = false;
     if (file) {
-      _prefs->loadSerial(file);   // new Serial prefs
+      success = _prefs->loadSerial(file);   // new Serial prefs
       file.close();
     }
+    MESH_DEBUG_PRINTLN("Preferences load result: %s", success ? "success" : "failed");
   } else if (fs->exists("/com_prefs")) {
-    loadPrefsInt(fs, "/com_prefs");
-    if (savePrefs(fs)) {  // save to new Serial prefs
+    bool success = loadPrefsInt(fs, "/com_prefs");
+    MESH_DEBUG_PRINTLN("Legacy preferences load result: %s", success ? "success" : "failed");
+    if (success && savePrefs(fs)) {  // save to new Serial prefs
   //    fs->remove("/com_prefs");  // remove old
     }
+  } else {
+    MESH_DEBUG_PRINTLN("Preferences file: exists=0 size=0");
+    MESH_DEBUG_PRINTLN("Preferences load result: no file; retaining defaults");
   }
 }
 
-void CommonCLI::loadPrefsInt(FILESYSTEM* fs, const char* filename) {  // Legacy prefs loader
+bool CommonCLI::loadPrefsInt(FILESYSTEM* fs, const char* filename) {  // Legacy prefs loader
 #if defined(RP2040_PLATFORM)
   File file = fs->open(filename, "r");
 #else
@@ -137,7 +145,9 @@ void CommonCLI::loadPrefsInt(FILESYSTEM* fs, const char* filename) {  // Legacy 
     _prefs->cad_enabled = constrain(_prefs->cad_enabled, 0, 1); // boolean
 
     file.close();
+    return true;
   }
+  return false;
 }
 
 bool CommonCLI::savePrefs(FILESYSTEM* fs) {
@@ -149,12 +159,23 @@ bool CommonCLI::savePrefs(FILESYSTEM* fs) {
 #else
   File file = fs->open("/prefs.json", "w", true);
 #endif
-  if (file) {
-    bool success = _prefs->saveSerial(file);
-    file.close();
-    return success;
+  if (!file) {
+    MESH_DEBUG_PRINTLN("Preferences save result: failed to open /prefs.json");
+    return false;
   }
-  return false;
+
+  bool serialized = _prefs->saveSerial(file);
+  file.flush();
+  bool write_error = file.getWriteError();
+  size_t written_size = file.size();
+  bool written = written_size > 0 && file.position() == written_size;
+  file.close();
+  bool success = serialized && written && !write_error;
+  MESH_DEBUG_PRINTLN("Preferences save result: %s (serialized=%s write_error=%s size=%lu)",
+                     success ? "success" : "failed", serialized ? "yes" : "no",
+                     write_error ? "yes" : "no",
+                     (unsigned long)written_size);
+  return success;
 }
 
 #define MIN_LOCAL_ADVERT_INTERVAL   60
