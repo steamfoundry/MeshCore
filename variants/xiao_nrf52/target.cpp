@@ -20,6 +20,33 @@ EnvironmentSensorManager sensors;
 
 bool radio_init() {
   rtc_clock.begin(Wire);
+ 
+  MESH_DEBUG_PRINTLN("SX1262 pins:");
+  MESH_DEBUG_PRINTLN("  NSS   = %d", P_LORA_NSS);
+  MESH_DEBUG_PRINTLN("  DIO1  = %d", P_LORA_DIO_1);
+  MESH_DEBUG_PRINTLN("  RESET = %d", P_LORA_RESET);
+  MESH_DEBUG_PRINTLN("  BUSY  = %d", P_LORA_BUSY);
+
+  #ifdef P_LORA_SCLK
+  MESH_DEBUG_PRINTLN("  SCLK  = %d", P_LORA_SCLK);
+  #else
+  MESH_DEBUG_PRINTLN("  SCLK  = NOT DEFINED");
+  #endif
+
+  #ifdef P_LORA_MISO
+  MESH_DEBUG_PRINTLN("  MISO  = %d", P_LORA_MISO);
+  #else
+  MESH_DEBUG_PRINTLN("  MISO  = NOT DEFINED");
+  #endif
+
+  #ifdef P_LORA_MOSI
+  MESH_DEBUG_PRINTLN("  MOSI  = %d", P_LORA_MOSI);
+  #else
+  MESH_DEBUG_PRINTLN("  MOSI  = NOT DEFINED");
+  #endif
+
+  MESH_DEBUG_PRINTLN("  RXEN  = %d", SX126X_RXEN);
+  MESH_DEBUG_PRINTLN("  TCXO  = %.1f", (float)SX126X_DIO3_TCXO_VOLTAGE);
 
   return radio.std_init(&SPI);
 }
