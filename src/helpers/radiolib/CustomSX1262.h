@@ -59,6 +59,22 @@ class CustomSX1262 : public SX1262 {
       if (spi) spi->begin(P_LORA_SCLK, P_LORA_MISO, P_LORA_MOSI);
     #endif
   #endif
+MESH_DEBUG_PRINTLN("SX1262 regulator requested: %s",
+                   useRegulatorLDO ? "LDO" : "DC-DC");
+
+// --- TEMP: SX1262 BUSY diagnostic ---
+pinMode(P_LORA_BUSY, INPUT);
+
+MESH_DEBUG_PRINTLN("SX1262 diagnostic: BUSY pin=%d", P_LORA_BUSY);
+MESH_DEBUG_PRINTLN("SX1262 diagnostic: BUSY before begin=%d",
+                   digitalRead(P_LORA_BUSY));
+
+delay(10);
+
+MESH_DEBUG_PRINTLN("SX1262 diagnostic: BUSY after 10ms=%d",
+                   digitalRead(P_LORA_BUSY));
+// --- END TEMP diagnostic ---
+
       MESH_DEBUG_PRINTLN("SX1262: calling RadioLib begin()");
       int status = begin(LORA_FREQ, LORA_BW, LORA_SF, cr, RADIOLIB_SX126X_SYNC_WORD_PRIVATE, LORA_TX_POWER, 16, tcxo, useRegulatorLDO);
       MESH_DEBUG_PRINTLN("SX1262: RadioLib begin returned %d", status);
