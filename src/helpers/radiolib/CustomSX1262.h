@@ -50,10 +50,31 @@ class CustomSX1262 : public SX1262 {
         MESH_DEBUG_PRINTLN("SX1262: Calling spi->begin");
         spi->begin();
         MESH_DEBUG_PRINTLN("SX1262: SPI Started");
+        // TEMP: raw SPI diagnostic
+        digitalWrite(P_LORA_NSS, HIGH);
+        pinMode(P_LORA_NSS, OUTPUT);
+        
+        delay(10);
+        
+        MESH_DEBUG_PRINTLN("SX1262 raw SPI test:");
+        
+        spi->beginTransaction(SPISettings(2000000, MSBFIRST, SPI_MODE0));
+        
+        digitalWrite(P_LORA_NSS, LOW);
+        
+        uint8_t r0 = spi->transfer(0xC0);   // SX126x GetStatus
+        uint8_t r1 = spi->transfer(0x00);
+        
+        digitalWrite(P_LORA_NSS, HIGH);
+        
+        spi->endTransaction();
+        
+        MESH_DEBUG_PRINTLN("  GetStatus RX[0] = 0x%02X", r0);
+        MESH_DEBUG_PRINTLN("  GetStatus RX[1] = 0x%02X", r1);
         } else {
           MESH_DEBUG_PRINTLN("SX1262 ERROR: SPI Pointer is NULL");
         }
-
+      
     #elif defined(RP2040_PLATFORM)
       if (spi) {
         spi->setMISO(P_LORA_MISO);
