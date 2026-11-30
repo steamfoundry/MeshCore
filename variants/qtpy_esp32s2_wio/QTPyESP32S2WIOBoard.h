@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include <helpers/ESP32Board.h>
+#include <LittleFS.h>
 
 
 class QTPyESP32S2WIOBoard : public ESP32Board {

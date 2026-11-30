@@ -1,5 +1,5 @@
 #include <Arduino.h>   // needed for PlatformIO
-#include <LittleFS.h>
+//#include <LittleFS.h>
 #include <Mesh.h>
 
 #include "MyMesh.h"
