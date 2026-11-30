@@ -27,6 +27,13 @@ bool radio_init() {
   MESH_DEBUG_PRINTLN("  RESET = %d", P_LORA_RESET);
   MESH_DEBUG_PRINTLN("  BUSY  = %d", P_LORA_BUSY);
 
+  
+  MESH_DEBUG_PRINTLN("SX1262 pin state before begin:");
+  MESH_DEBUG_PRINTLN("  NSS   = %d", digitalRead(P_LORA_NSS));
+  MESH_DEBUG_PRINTLN("  RESET = %d", digitalRead(P_LORA_RESET));
+  MESH_DEBUG_PRINTLN("  BUSY  = %d", digitalRead(P_LORA_BUSY));
+  MESH_DEBUG_PRINTLN("  DIO1  = %d", digitalRead(P_LORA_DIO_1));
+  
   #ifdef P_LORA_SCLK
   MESH_DEBUG_PRINTLN("  SCLK  = %d", P_LORA_SCLK);
   #else
