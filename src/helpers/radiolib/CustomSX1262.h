@@ -42,11 +42,18 @@ class CustomSX1262 : public SX1262 {
     #ifdef NRF52_PLATFORM
       if (spi) {
         MESH_DEBUG_PRINTLN("SX1262: Setting SPI PINS");
+        MESH_DEBUG_PRINTLN("MISO=%d SCK=%d MOSI=%d",
+                        P_LORA_MISO,
+                        P_LORA_SCLK,
+                        P_LORA_MOSI);
         spi->setPins(P_LORA_MISO, P_LORA_SCLK, P_LORA_MOSI);
         MESH_DEBUG_PRINTLN("SX1262: Calling spi->begin");
         spi->begin();
         MESH_DEBUG_PRINTLN("SX1262: SPI Started");
+        } else {
+          MESH_DEBUG_PRINTLN("SX1262 ERROR: SPI Pointer is NULL");
         }
+
     #elif defined(RP2040_PLATFORM)
       if (spi) {
         spi->setMISO(P_LORA_MISO);
@@ -80,6 +87,31 @@ MESH_DEBUG_PRINTLN("SX1262 diagnostic: BUSY after 10ms=%d",
       MESH_DEBUG_PRINTLN("SX1262: RadioLib begin returned %d", status);
       MESH_DEBUG_PRINTLN("SX1262 diagnostic: BUSY after begin=%d",
                    digitalRead(P_LORA_BUSY));
+      //Temp debug commands to check state after radio.begin()
+      MESH_DEBUG_PRINTLN("SX1262 pin state AFTER begin:");
+      MESH_DEBUG_PRINTLN("  NSS   = %d", digitalRead(P_LORA_NSS));
+      MESH_DEBUG_PRINTLN("  RESET = %d", digitalRead(P_LORA_RESET));
+      MESH_DEBUG_PRINTLN("  BUSY  = %d", digitalRead(P_LORA_BUSY));
+      MESH_DEBUG_PRINTLN("  DIO1  = %d", digitalRead(P_LORA_DIO_1));
+      
+      #ifdef P_LORA_SCLK
+      MESH_DEBUG_PRINTLN("  SCLK  = %d", P_LORA_SCLK);
+      #else
+      MESH_DEBUG_PRINTLN("  SCLK  = NOT DEFINED");
+      #endif
+
+      #ifdef P_LORA_MISO
+      MESH_DEBUG_PRINTLN("  MISO  = %d", P_LORA_MISO);
+      #else
+      MESH_DEBUG_PRINTLN("  MISO  = NOT DEFINED");
+      #endif
+
+      #ifdef P_LORA_MOSI
+      MESH_DEBUG_PRINTLN("  MOSI  = %d", P_LORA_MOSI);
+      #else
+      MESH_DEBUG_PRINTLN("  MOSI  = NOT DEFINED");
+      #endif
+
       // if radio init fails with -707/-706, try again with tcxo voltage set to 0.0f
       if (status == RADIOLIB_ERR_SPI_CMD_FAILED || status == RADIOLIB_ERR_SPI_CMD_INVALID) {
         MESH_DEBUG_PRINTLN("SX1262 init failed with error %d, retrying with TCXO at 0.0V", status);
