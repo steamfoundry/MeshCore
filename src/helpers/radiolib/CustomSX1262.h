@@ -78,6 +78,8 @@ MESH_DEBUG_PRINTLN("SX1262 diagnostic: BUSY after 10ms=%d",
       MESH_DEBUG_PRINTLN("SX1262: calling RadioLib begin()");
       int status = begin(LORA_FREQ, LORA_BW, LORA_SF, cr, RADIOLIB_SX126X_SYNC_WORD_PRIVATE, LORA_TX_POWER, 16, tcxo, useRegulatorLDO);
       MESH_DEBUG_PRINTLN("SX1262: RadioLib begin returned %d", status);
+      MESH_DEBUG_PRINTLN("SX1262 diagnostic: BUSY after begin=%d",
+                   digitalRead(P_LORA_BUSY));
       // if radio init fails with -707/-706, try again with tcxo voltage set to 0.0f
       if (status == RADIOLIB_ERR_SPI_CMD_FAILED || status == RADIOLIB_ERR_SPI_CMD_INVALID) {
         MESH_DEBUG_PRINTLN("SX1262 init failed with error %d, retrying with TCXO at 0.0V", status);
