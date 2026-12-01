@@ -22,6 +22,7 @@ bool radio_init() {
   rtc_clock.begin(Wire);
  
   MESH_DEBUG_PRINTLN("SX1262 pins:");
+  MESH_DEBUG_PRINTLN("  PIN_USER_BTN  = %d", PIN_USER_BTN);
   MESH_DEBUG_PRINTLN("  NSS   = %d", P_LORA_NSS);
   MESH_DEBUG_PRINTLN("  DIO1  = %d", P_LORA_DIO_1);
   MESH_DEBUG_PRINTLN("  RESET = %d", P_LORA_RESET);
@@ -29,6 +30,7 @@ bool radio_init() {
 
   
   MESH_DEBUG_PRINTLN("SX1262 pin state before begin:");
+  MESH_DEBUG_PRINTLN("  PIN_USER_BTN  = %d", digitalRead(PIN_USER_BTN));
   MESH_DEBUG_PRINTLN("  NSS   = %d", digitalRead(P_LORA_NSS));
   MESH_DEBUG_PRINTLN("  RESET = %d", digitalRead(P_LORA_RESET));
   MESH_DEBUG_PRINTLN("  BUSY  = %d", digitalRead(P_LORA_BUSY));

@@ -277,6 +277,7 @@ void loop() {
   int btnState = digitalRead(PIN_USER_BTN);
   if (btnState == LOW) {
     if (userBtnDownAt == 0) {
+      MESH_DEBUG_PRINTLN("PIN_USER_BTN  pressed= %d", digitalRead(PIN_USER_BTN));
       userBtnDownAt = millis();
     } else if ((unsigned long)(millis() - userBtnDownAt) >= USER_BTN_HOLD_OFF_MILLIS) {
       Serial.println("Powering off...");
